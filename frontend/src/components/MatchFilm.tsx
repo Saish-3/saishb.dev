@@ -1,14 +1,43 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Reveal from "./Reveal";
-import { PROJECTS, Project } from "../content";
+import { PROJECTS, PROJECTS_SECTION, Project } from "../content";
 
 function ProjectCard({ p, i }: { p: Project; i: number }) {
   const [open, setOpen] = useState(false);
   const [certificateAvailable, setCertificateAvailable] = useState(false);
   const [certificateOpen, setCertificateOpen] = useState(false);
+  const cardRef = useRef<HTMLElement | null>(null);
   const certificateButtonRef = useRef<HTMLButtonElement>(null);
   const certificateDialogRef = useRef<HTMLDivElement>(null);
+
+  const refreshLayout = () => {
+    requestAnimationFrame(() => {
+      window.dispatchEvent(new Event("projects-layout-change"));
+    });
+    setTimeout(() => {
+      window.dispatchEvent(new Event("projects-layout-change"));
+    }, 120);
+  };
+
+  useEffect(() => {
+    const card = cardRef.current;
+    if (!card) return;
+
+    const handleLayoutEvent = (event: Event) => {
+      const target = event.target as Element | null;
+      if (!target || !card.contains(target)) return;
+      refreshLayout();
+    };
+
+    card.addEventListener("transitionend", handleLayoutEvent);
+    card.addEventListener("animationend", handleLayoutEvent);
+
+    return () => {
+      card.removeEventListener("transitionend", handleLayoutEvent);
+      card.removeEventListener("animationend", handleLayoutEvent);
+    };
+  }, [open]);
 
   useEffect(() => {
     if (!p.certificateUrl) return;
@@ -127,7 +156,7 @@ function ProjectCard({ p, i }: { p: Project; i: number }) {
 
   return (
     <>
-      <article className="project-card" data-testid={`project-card-${i + 1}`}>
+      <article ref={cardRef} className="project-card" data-testid={`project-card-${i + 1}`}>
         <div className="scoreboard mono">
           <span className="ft-badge">FT</span>
           <span>{p.matchNo}</span>
@@ -142,9 +171,12 @@ function ProjectCard({ p, i }: { p: Project; i: number }) {
             className="report-toggle mono"
             data-testid={`project-toggle-${i + 1}`}
             aria-expanded={open}
-            onClick={() => setOpen((current) => !current)}
+            onClick={() => {
+              setOpen((current) => !current);
+              refreshLayout();
+            }}
           >
-            {open ? "CLOSE REPORT" : "OPEN MATCH REPORT"}
+            {open ? "CLOSE REPORT" : "VIEW DETAILS"}
           </button>
           <div
             className={`expander${open ? " expanded" : ""}`}
@@ -157,7 +189,9 @@ function ProjectCard({ p, i }: { p: Project; i: number }) {
                   {p.image ? (
                     <img src={p.image} alt={`${p.name} screenshot`} loading="lazy" />
                   ) : (
-                    <span className="mono">SCREENSHOT SLOT — PITCH-LINE PATTERN</span>
+                    <span className="mono">
+                      {p.placeholderText ?? "SCREENSHOT SLOT — PITCH-LINE PATTERN"}
+                    </span>
                   )}
                 </div>
                 {(p.github || p.demo || (p.certificateUrl && certificateAvailable)) && (
@@ -269,13 +303,12 @@ export default function MatchFilm() {
   return (
     <section id="match-film" className="section-shell" aria-labelledby="match-film-title">
       <Reveal>
-        <p className="section-kicker mono">FULL-TIME — AFTER THE GOAL</p>
+        <p className="section-kicker mono">{PROJECTS_SECTION.label}</p>
         <h2 id="match-film-title" className="section-title display">
-          MATCH FILM
+          {PROJECTS_SECTION.heading}
         </h2>
         <p style={{ color: "var(--fog)", maxWidth: "58ch", margin: 0, fontSize: 14.5, lineHeight: 1.7 }}>
-          Every project is a fixture: a problem to be beaten over ninety minutes. Open a match
-          report to read the tape.
+          {PROJECTS_SECTION.paragraph}
         </p>
       </Reveal>
       <div className="project-grid">

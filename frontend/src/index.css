@@ -4,7 +4,7 @@
 
 /* ============ TOKENS ============ */
 :root {
-  --font-hero: "Archivo", Arial, sans-serif;
+  --font-hero: "Archivo", "Arial Black", sans-serif;
   --stadium: #123d29;
   --deep: #071b13;
   --charcoal: #101312;
@@ -527,44 +527,130 @@ html.lenis body {
 }
 .hero-content {
   position: absolute;
-  left: 50%;
+  left: clamp(24px, 6vw, 120px);
+  right: clamp(24px, 6vw, 120px);
   top: 50%;
-  transform: translate(-50%, -50%);
+  transform: translateY(-50%);
   width: fit-content;
-  max-width: calc(100vw - 32px);
+  max-width: calc(100vw - 48px);
   z-index: 1;
 }
 .hero-name {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
   font-family: var(--font-hero);
-  font-size: clamp(40px, 8.8vw, 190px);
-  font-weight: 550;
-  font-stretch: 125%;
-  font-variation-settings: "wdth" 125, "wght" 550;
-  line-height: 1;
+  font-size: clamp(48px, 9vw, 170px);
+  font-style: italic;
+  font-weight: 800;
+  font-stretch: 112%;
+  font-variation-settings: "wdth" 112, "wght" 800;
+  line-height: 0.92;
   letter-spacing: -0.01em;
   margin: 0;
   text-transform: uppercase;
   white-space: nowrap;
+}
+.hero-name-first,
+.hero-name-last {
+  display: block;
+  white-space: nowrap;
+  animation: hero-line-enter 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.hero-name-first {
   color: #f2f2ea;
   text-shadow: 0 2px 30px rgba(0, 0, 0, 0.45);
 }
 .hero-name-last {
-  margin-left: 0.28em;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 2px transparent;
+  paint-order: stroke fill;
+  animation-delay: 0.12s;
+  animation-name: hero-line-enter, hero-outline-draw;
+}
+.hero-tagline-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.14em;
+  color: var(--lime);
+}
+.hero-melt-mark {
+  position: absolute;
+  right: clamp(24px, 5vw, 96px);
+  bottom: clamp(24px, 6vh, 72px);
+  z-index: 0;
+  width: clamp(150px, 16vw, 300px);
+  height: clamp(110px, 12vw, 220px);
+  overflow: visible;
+}
+.hero-melt-mark-canvas {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: auto;
+}
+@media (max-width: 767px) {
+  .hero-melt-mark {
+    right: 24px;
+    bottom: calc(3.5vh + 82px);
+    width: 110px;
+    height: 80px;
+  }
 }
 .hero-tagline {
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  margin: 14px 0 0;
-  color: rgba(242, 242, 234, 0.85);
+  align-items: flex-start;
+  gap: 0.8em;
+  margin: 28px 0 0;
+  color: rgba(242, 242, 234, 0.9);
   font-family: "Archivo", Arial, sans-serif;
-  font-size: clamp(12px, 1.1vw, 18px);
+  font-size: clamp(12px, 1.15vw, 18px);
   font-weight: 400;
   font-stretch: normal;
   font-variation-settings: "wdth" 100, "wght" 400;
   line-height: 1.4;
-  text-align: right;
-  animation: hero-tagline-enter 0.6s ease-out 0.4s both;
+  text-align: left;
+  animation: hero-tagline-enter 0.5s ease-out 1.3s both;
+}
+.hero-tagline-mark {
+  gap: 0.14em;
+  height: 1.4em;
+  padding-top: 0.06em;
+}
+.hero-tagline-mark i {
+  display: block;
+  flex: none;
+  width: 0.16em;
+  height: 1.2em;
+  background: currentColor;
+  transform: skewX(-20deg);
+}
+.hero-tagline-copy {
+  display: flex;
+  flex-direction: column;
+}
+.hero-tagline-highlight {
+  color: var(--lime);
+  font-weight: 600;
+}
+@keyframes hero-line-enter {
+  from {
+    opacity: 0;
+    transform: translateX(-40px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+@keyframes hero-outline-draw {
+  from {
+    -webkit-text-stroke-color: transparent;
+  }
+  to {
+    -webkit-text-stroke-color: var(--lime);
+  }
 }
 @keyframes hero-tagline-enter {
   from {
@@ -574,6 +660,17 @@ html.lenis body {
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+@media (min-width: 768px) {
+  .hero-name {
+    transform: scaleX(1.25);
+    transform-origin: left center;
+  }
+}
+@media (min-width: 1200px) {
+  .hero-name-last {
+    -webkit-text-stroke-width: 2.5px;
   }
 }
 .scroll-cue {
@@ -1046,24 +1143,6 @@ html.lenis body {
     right: 12px;
   }
 }
-@media (max-width: 767px) {
-  .hero-content {
-    width: fit-content;
-    max-width: calc(100vw - 32px);
-  }
-  .hero-name {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    width: fit-content;
-    max-width: 100%;
-    font-size: clamp(40px, 15vw, 104px);
-    white-space: normal;
-  }
-  .hero-name-last {
-    margin-left: 0;
-  }
-}
 @media (min-width: 768px) and (max-height: 759px) {
   .stage {
     --band-h: 20dvh;
@@ -1139,14 +1218,14 @@ html.lenis body {
 
 /* ============ MATCH FILM ============ */
 .project-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 22px;
+  column-count: 2;
+  column-gap: 22px;
   margin-top: 40px;
+  width: 100%;
 }
-@media (max-width: 900px) {
+@media (max-width: 767px) {
   .project-grid {
-    grid-template-columns: 1fr;
+    column-count: 1;
   }
 }
 .project-card {
@@ -1155,8 +1234,12 @@ html.lenis body {
   overflow: hidden;
   background: #d9d9cf;
   border: 1px solid rgba(16, 19, 18, 0.3);
-  display: flex;
+  display: inline-flex;
   flex-direction: column;
+  width: 100%;
+  margin: 0 0 22px;
+  break-inside: avoid;
+  align-self: flex-start;
   color: #101312;
 }
 .project-card::before {
@@ -1612,40 +1695,12 @@ html.lenis body {
   line-height: 1.8;
   max-width: 62ch;
   font-size: 15.5px;
-}
-.attr-grid {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 10px;
-  margin: 36px 0;
-}
-@media (max-width: 900px) {
-  .attr-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-.attr-badge {
-  border: 1px solid var(--line);
-  padding: 14px 14px 16px;
-  background: rgba(18, 61, 41, 0.35);
-}
-.attr-label {
-  font-family: "Anton", Impact, sans-serif;
-  color: var(--lime);
-  font-size: 0.95rem;
-  letter-spacing: 0.06em;
-  display: block;
-  margin-bottom: 6px;
-}
-.attr-line {
-  color: rgba(242, 242, 234, 0.7);
-  font-size: 11.5px;
-  line-height: 1.5;
-  margin: 0;
+  margin-bottom: 0;
 }
 .through-wrap {
   position: relative;
   display: inline-block;
+  margin-top: clamp(32px, 5vh, 64px);
   margin-bottom: 26px;
 }
 .through-ball {
@@ -1774,10 +1829,15 @@ html.lenis body {
 
 /* ============ REDUCED MOTION ============ */
 @media (prefers-reduced-motion: reduce) {
+  .hero-name-first,
+  .hero-name-last,
   .hero-tagline {
     animation: none;
     opacity: 1;
     transform: none;
+  }
+  .hero-name-last {
+    -webkit-text-stroke-color: var(--lime);
   }
   .offpitch-section {
     height: auto;

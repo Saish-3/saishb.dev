@@ -8,6 +8,7 @@ import { useTypewriter } from "../hooks/useTypewriter";
 import { HERO, PLAYERS } from "../content";
 import { gameState, replayBus } from "../lib/game";
 import { getLenis, scrollToTarget } from "../lib/lenis";
+import MeltMark from "./ui/melt-mark";
 
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 const easeInOutCubic = (t: number) =>
@@ -544,14 +545,40 @@ export default function Descent() {
         <div className="hero-wrap" ref={heroRef}>
           <div className="hero-content">
             <h1 className="hero-name" aria-label="Saish Bhujbal">
-              <span>SAISH</span>
+              <span className="hero-name-first">
+                SAISH
+              </span>
               <span className="hero-name-last">BHUJBAL</span>
             </h1>
             <p className="hero-tagline">
-              {HERO.headline.map((line) => (
-                <span key={line}>{line}</span>
-              ))}
+              <span className="hero-tagline-mark" aria-hidden="true">
+                <i />
+                <i />
+              </span>
+              <span className="hero-tagline-copy">
+                {HERO.headline.map((line, index) => (
+                  <span
+                    className={index === HERO.headline.length - 1 ? "hero-tagline-highlight" : undefined}
+                    key={line}
+                  >
+                    {line}
+                  </span>
+                ))}
+              </span>
             </p>
+          </div>
+          <div className="hero-melt-mark" aria-hidden="true">
+            <MeltMark
+              text="sb"
+              color="#C5F36B"
+              background="transparent"
+              size={0.9}
+              speed={1}
+              interactive
+              loop
+              className="hero-melt-mark-canvas"
+              style={{ overflow: "visible" }}
+            />
           </div>
           <div className="scroll-cue mono" aria-hidden="true">
             <span>SCROLL TO ENTER</span>

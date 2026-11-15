@@ -158,9 +158,17 @@ export interface Project {
   github: string;
   demo: string;
   image?: string;
+  placeholderText?: string;
   reportDetails?: { label: string; value: string }[];
   certificateUrl?: string;
 }
+
+export const PROJECTS_SECTION = {
+  label: "SELECTED WORK",
+  heading: "PROJECTS",
+  paragraph:
+    "A few things I've built and worked on. Open any card to see the problem, what I did and how it turned out.",
+};
 
 export const PROJECTS: Project[] = [
   {
@@ -203,7 +211,7 @@ export const PROJECTS: Project[] = [
     matchNo: "MATCH 03",
     fixture: "SAISH BHUJBAL vs REAL-WORLD SERVICE",
     score: "3 – 0",
-    name: "CHINMAYA VIBHOOTI: SERVICE & INTERNSHIP",
+    name: "CHINMAYA VIBHOOTI: Volunteering and technical service",
     tagline: "A week of hands-on technical service at Chinmaya Vibhooti Vision Centre.",
     problem: "",
     stack: [],
@@ -242,6 +250,131 @@ export const PROJECTS: Project[] = [
       },
     ],
   },
+  {
+    matchNo: "MATCH 04",
+    fixture: "SAISH BHUJBAL vs CUSTOMER CHURN",
+    score: "4 – 0",
+    name: "CUSTOMER CHURN PREDICTOR",
+    tagline: "A machine learning app that predicts whether an e-commerce customer is about to leave.",
+    problem:
+      "E-commerce companies lose customers without seeing it coming. The model estimates the likelihood that a customer will churn, so a business can run retention campaigns before they leave.",
+    stack: [
+      "Python",
+      "XGBoost",
+      "Scikit-learn",
+      "Pandas",
+      "NumPy",
+      "imbalanced-learn (SMOTE)",
+      "Joblib",
+      "Streamlit",
+      "Google Colab",
+      "Streamlit Cloud",
+    ],
+    contribution:
+      "Built the project end to end: data preparation, model training and evaluation, and a deployed web app. [EDIT: confirm and add anything specific]",
+    implementation:
+      "Loaded a Kaggle e-commerce dataset (5,630 customers, 20 features), filled missing values with the median, encoded categorical features, split 80/20 (stratified), balanced the training data with SMOTE, trained an XGBoost classifier, saved the model, and served it through a Streamlit app.",
+    challenges:
+      "Only 17% of customers had churned, so a model that always predicted 'stays' would look 83% accurate. I used SMOTE to balance the training data and judged the model by ROC-AUC, precision and recall rather than accuracy alone.",
+    results:
+      "Actual results (as reported in the project README): 99% accuracy, ROC-AUC 0.9988, and 96% precision, recall and F1 for the churn class. In plain words: of every 100 customers about to leave, the model correctly flags 96.",
+    github: "https://github.com/Saish-3/Customer-churn",
+    demo: "https://customerchurn-predictorapp.streamlit.app/",
+    image: "",
+    placeholderText: "[EDIT: add an app screenshot]",
+    reportDetails: [
+      {
+        label: "PROBLEM STATEMENT",
+        value:
+          "E-commerce companies lose customers without seeing it coming. The model estimates the likelihood that a customer will churn, so a business can run retention campaigns before they leave.",
+      },
+      {
+        label: "TECHNOLOGIES",
+        value:
+          "Python, XGBoost, Scikit-learn, Pandas, NumPy, imbalanced-learn (SMOTE), Joblib, Streamlit, Google Colab, Streamlit Cloud",
+      },
+      {
+        label: "MY CONTRIBUTION",
+        value:
+          "Built the project end to end: data preparation, model training and evaluation, and a deployed web app. [EDIT: confirm and add anything specific]",
+      },
+      {
+        label: "IMPLEMENTATION",
+        value:
+          "Loaded a Kaggle e-commerce dataset (5,630 customers, 20 features), filled missing values with the median, encoded categorical features, split 80/20 (stratified), balanced the training data with SMOTE, trained an XGBoost classifier, saved the model, and served it through a Streamlit app.",
+      },
+      {
+        label: "THE APP",
+        value:
+          "Fill in a customer's details and get an instant churn prediction, a churn probability, a High / Medium / Low risk level, and a suggested retention action for each level.",
+      },
+      {
+        label: "CHALLENGES",
+        value:
+          "Only 17% of customers had churned, so a model that always predicted 'stays' would look 83% accurate. I used SMOTE to balance the training data and judged the model by ROC-AUC, precision and recall rather than accuracy alone.",
+      },
+      {
+        label: "RESULTS",
+        value:
+          "Actual results (as reported in the project README): 99% accuracy, ROC-AUC 0.9988, and 96% precision, recall and F1 for the churn class. In plain words: of every 100 customers about to leave, the model correctly flags 96.",
+      },
+    ],
+  },
+  {
+    matchNo: "MATCH 05",
+    fixture: "SAISH BHUJBAL vs REPETITIVE JOB APPLICATIONS",
+    score: "5 – 0",
+    name: "YC AUTO-APPLY",
+    tagline: "An automation tool that fills in and submits job applications on Y Combinator's Work at a Startup.",
+    problem:
+      "Applying to many startup jobs means typing the same details and answers again and again. This tool automates that routine.",
+    stack: ["Node.js", "Playwright", "Google Chrome", "Algolia search API", "systemd timer / Windows Task Scheduler", "Gemini AI"],
+    contribution: "[EDIT: describe exactly what you did on this project, e.g. which parts you built, fixed or extended. The repository is owned by IndraJeet-09, so do not state or imply that I created it unless I confirm.]",
+    implementation:
+      "A Playwright runner opens Chrome with a saved login session, finds matching jobs using title keywords and skills, opens each application, fills a cover letter and answers extra questions from a question bank, then submits. All personal data comes from a git-ignored .env file, nothing personal is hard-coded, and it can be scheduled to run daily.",
+    challenges: "[EDIT: add one real challenge and what I learned, e.g. handling changing page structure or login sessions]",
+    results: "[EDIT: add real, verifiable results only. Do not add application counts or response rates.]",
+    github: "https://github.com/IndraJeet-09/yc-auto-apply",
+    demo: "",
+    image: "",
+    placeholderText: "[EDIT: add a screenshot or terminal capture]",
+    reportDetails: [
+      {
+        label: "PROBLEM STATEMENT",
+        value:
+          "Applying to many startup jobs means typing the same details and answers again and again. This tool automates that routine.",
+      },
+      {
+        label: "TECHNOLOGIES",
+        value:
+          "Node.js, Playwright, Google Chrome, Algolia search API, systemd timer / Windows Task Scheduler, Gemini AI (for unfamiliar form questions)",
+      },
+      {
+        label: "MY CONTRIBUTION",
+        value:
+          "[EDIT: describe exactly what you did on this project, e.g. which parts you built, fixed or extended. The repository is owned by IndraJeet-09, so do not state or imply that I created it unless I confirm.]",
+      },
+      {
+        label: "IMPLEMENTATION",
+        value:
+          "A Playwright runner opens Chrome with a saved login session, finds matching jobs using title keywords and skills, opens each application, fills a cover letter and answers extra questions from a question bank, then submits. All personal data comes from a git-ignored .env file, nothing personal is hard-coded, and it can be scheduled to run daily.",
+      },
+      {
+        label: "SAFETY DESIGN",
+        value:
+          "Dry-run mode, daily application cap, human-like delay of 60 to 150 seconds between applications.",
+      },
+      {
+        label: "CHALLENGES",
+        value: "[EDIT: add one real challenge and what I learned, e.g. handling changing page structure or login sessions]",
+      },
+      {
+        label: "RESULTS",
+        value:
+          "[EDIT: add real, verifiable results only. Do not add application counts or response rates.]",
+      },
+    ],
+  },
 ];
 
 export const MARQUEE_ITEMS = [
@@ -272,11 +405,4 @@ export const FIXTURE = {
   headline: "THE NEXT GAME IS BIGGER.",
   paragraph:
     "I'm curious to a fault and I finish what I start. The next game is bigger: ambitious products, meaningful problems, teams that move. I'm ready to play.",
-  attributes: [
-    { label: "CURIOSITY", line: "Asks why before how." },
-    { label: "EXECUTION", line: "Ships, then sharpens." },
-    { label: "CREATIVITY", line: "Looks for the pass nobody sees." },
-    { label: "EXPERIMENTATION", line: "Tests ideas at 2am." },
-    { label: "AMBITION", line: "Plays for the bigger fixture." },
-  ],
 };

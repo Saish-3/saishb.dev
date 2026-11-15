@@ -45,14 +45,6 @@ export default function NextFixture() {
             {FIXTURE.headline}
           </h2>
           <p className="fixture-para">{FIXTURE.paragraph}</p>
-          <div className="attr-grid">
-            {FIXTURE.attributes.map((a) => (
-              <div className="attr-badge" key={a.label} data-testid={`attr-${a.label.toLowerCase()}`}>
-                <span className="attr-label">{a.label}</span>
-                <p className="attr-line">{a.line}</p>
-              </div>
-            ))}
-          </div>
           <div className="through-wrap">
             {flying && <div className="through-ball" aria-hidden="true" />}
             <button

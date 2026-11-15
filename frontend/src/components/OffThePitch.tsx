@@ -10,7 +10,30 @@ export default function OffThePitch() {
 
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
+    ScrollTrigger.config({ ignoreMobileResize: true });
+
     const media = gsap.matchMedia();
+    const sectionElement = sectionRef.current;
+    let scrollRefreshTimer: number | undefined;
+    let layoutObserver: ResizeObserver | undefined;
+    let bodyObserver: ResizeObserver | undefined;
+
+    const debouncedRefresh = () => {
+      window.clearTimeout(scrollRefreshTimer);
+      scrollRefreshTimer = window.setTimeout(() => {
+        ScrollTrigger.refresh();
+        requestAnimationFrame(() => {
+          ScrollTrigger.refresh();
+        });
+      }, 100);
+    };
+
+    const onProjectLayoutChange = () => {
+      requestAnimationFrame(() => {
+        ScrollTrigger.refresh();
+      });
+      debouncedRefresh();
+    };
 
     media.add("(prefers-reduced-motion: no-preference)", () => {
       const section = sectionRef.current;
@@ -58,13 +81,55 @@ export default function OffThePitch() {
         },
       });
 
+      const projectSection = document.getElementById("match-film");
+      if (projectSection) {
+        layoutObserver = new ResizeObserver(() => debouncedRefresh());
+        layoutObserver.observe(projectSection);
+      }
+      bodyObserver = new ResizeObserver(() => debouncedRefresh());
+      bodyObserver.observe(document.body);
+
+      window.addEventListener("projects-layout-change", onProjectLayoutChange);
+      window.addEventListener("load", debouncedRefresh);
+      document.addEventListener("DOMContentLoaded", debouncedRefresh);
+      document.fonts?.ready.then(() => debouncedRefresh());
+
+      const refreshFromImages = () => debouncedRefresh();
+      document.querySelectorAll("img").forEach((img) => {
+        img.addEventListener("load", refreshFromImages, { once: true });
+      });
+
       return () => {
+        window.removeEventListener("projects-layout-change", onProjectLayoutChange);
+        window.removeEventListener("load", debouncedRefresh);
+        document.removeEventListener("DOMContentLoaded", debouncedRefresh);
+        document.querySelectorAll("img").forEach((img) => {
+          img.removeEventListener("load", refreshFromImages);
+        });
+        layoutObserver?.disconnect();
+        bodyObserver?.disconnect();
         tween?.scrollTrigger?.kill();
         tween?.kill();
+        ScrollTrigger.getAll().forEach((trigger) => {
+          if (trigger.vars?.trigger === section) {
+            trigger.kill();
+          }
+        });
+        window.clearTimeout(scrollRefreshTimer);
       };
     });
 
-    return () => media.revert();
+    return () => {
+      media.revert();
+      layoutObserver?.disconnect();
+      bodyObserver?.disconnect();
+      ScrollTrigger.getAll().forEach((trigger) => {
+        if (trigger.vars?.trigger === sectionElement) {
+          trigger.kill();
+        }
+      });
+      window.clearTimeout(scrollRefreshTimer);
+    };
   }, []);
 
   return (
