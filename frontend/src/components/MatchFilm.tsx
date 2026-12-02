@@ -302,21 +302,23 @@ function ProjectCard({ p, i }: { p: Project; i: number }) {
 export default function MatchFilm() {
   return (
     <section id="match-film" className="section-shell" aria-labelledby="match-film-title">
-      <Reveal>
-        <p className="section-kicker mono">{PROJECTS_SECTION.label}</p>
-        <h2 id="match-film-title" className="section-title display">
-          {PROJECTS_SECTION.heading}
-        </h2>
-        <p style={{ color: "var(--fog)", maxWidth: "58ch", margin: 0, fontSize: 14.5, lineHeight: 1.7 }}>
-          {PROJECTS_SECTION.paragraph}
-        </p>
-      </Reveal>
-      <div className="project-grid">
-        {PROJECTS.map((project, index) => (
-          <Reveal key={project.matchNo} delay={index * 0.08}>
-            <ProjectCard p={project} i={index} />
-          </Reveal>
-        ))}
+      <div data-transition="projects-out">
+        <Reveal>
+          <p className="section-kicker mono">{PROJECTS_SECTION.label}</p>
+          <h2 id="match-film-title" className="section-title display">
+            {PROJECTS_SECTION.heading}
+          </h2>
+          <p style={{ color: "var(--fog)", maxWidth: "58ch", margin: 0, fontSize: 14.5, lineHeight: 1.7 }}>
+            {PROJECTS_SECTION.paragraph}
+          </p>
+        </Reveal>
+        <div className="project-grid">
+          {PROJECTS.map((project, index) => (
+            <Reveal key={project.matchNo} delay={index * 0.08}>
+              <ProjectCard p={project} i={index} />
+            </Reveal>
+          ))}
+        </div>
       </div>
     </section>
   );

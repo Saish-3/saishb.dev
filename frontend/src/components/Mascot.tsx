@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 interface MascotProps {
-  ballEl: { current: SVGGElement | null };
+  ballEl: { current: HTMLElement | null };
   flying: boolean;
   goal: boolean;
   shootReady: boolean;

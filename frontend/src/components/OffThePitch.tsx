@@ -12,11 +12,10 @@ export default function OffThePitch() {
     gsap.registerPlugin(ScrollTrigger);
     ScrollTrigger.config({ ignoreMobileResize: true });
 
-    const media = gsap.matchMedia();
-    const sectionElement = sectionRef.current;
     let scrollRefreshTimer: number | undefined;
     let layoutObserver: ResizeObserver | undefined;
     let bodyObserver: ResizeObserver | undefined;
+    let cleanupMotion: (() => void) | undefined;
 
     const debouncedRefresh = () => {
       window.clearTimeout(scrollRefreshTimer);
@@ -35,10 +34,17 @@ export default function OffThePitch() {
       debouncedRefresh();
     };
 
-    media.add("(prefers-reduced-motion: no-preference)", () => {
+    const setupMotion = () => {
       const section = sectionRef.current;
       const list = listRef.current;
       const counter = counterRef.current;
+      const projectsSection = document.getElementById("match-film");
+      const projectsContent = projectsSection?.querySelector<HTMLElement>(
+        '[data-transition="projects-out"]',
+      );
+      const hobbiesContent = section?.querySelector<HTMLElement>(
+        '[data-transition="hobbies-in"]',
+      );
       if (!section || !list || !counter) return;
 
       const items = Array.from(list.children) as HTMLLIElement[];
@@ -81,10 +87,64 @@ export default function OffThePitch() {
         },
       });
 
-      const projectSection = document.getElementById("match-film");
-      if (projectSection) {
+      const setWillChange = (element: HTMLElement | null, enabled: boolean) => {
+        if (element) element.style.willChange = enabled ? "transform, opacity" : "";
+      };
+      if (projectsSection && projectsContent) {
+        gsap.to(projectsContent, {
+          x: () => (window.innerWidth < 768 ? "-8vw" : "-14vw"),
+          opacity: 0.35,
+          ease: "none",
+          scrollTrigger: {
+            trigger: projectsSection,
+            start: "bottom 85%",
+            end: "bottom 10%",
+            scrub: 0.5,
+            invalidateOnRefresh: true,
+            onEnter: () => setWillChange(projectsContent, true),
+            onEnterBack: () => setWillChange(projectsContent, true),
+            onLeave: () => setWillChange(projectsContent, false),
+            onLeaveBack: () => setWillChange(projectsContent, false),
+          },
+        });
+      }
+
+      if (hobbiesContent) {
+        const setVisibility = (progress: number) => {
+          hobbiesContent.style.visibility = progress > 0.1 ? "visible" : "hidden";
+        };
+        gsap.fromTo(
+          hobbiesContent,
+          { x: () => (window.innerWidth < 768 ? "60vw" : "100vw") },
+          {
+            x: 0,
+            ease: "power2.out",
+            scrollTrigger: {
+              trigger: section,
+              start: "top 95%",
+              end: "top 15%",
+              scrub: 0.5,
+              invalidateOnRefresh: true,
+              onUpdate: (trigger) => setVisibility(trigger.progress),
+              onRefresh: (trigger) => setVisibility(trigger.progress),
+              onEnter: () => setWillChange(hobbiesContent, true),
+              onEnterBack: () => setWillChange(hobbiesContent, true),
+              onLeave: () => {
+                setVisibility(1);
+                setWillChange(hobbiesContent, false);
+              },
+              onLeaveBack: () => {
+                setVisibility(0);
+                setWillChange(hobbiesContent, false);
+              },
+            },
+          },
+        );
+      }
+
+      if (projectsSection) {
         layoutObserver = new ResizeObserver(() => debouncedRefresh());
-        layoutObserver.observe(projectSection);
+        layoutObserver.observe(projectsSection);
       }
       bodyObserver = new ResizeObserver(() => debouncedRefresh());
       bodyObserver.observe(document.body);
@@ -108,26 +168,26 @@ export default function OffThePitch() {
         });
         layoutObserver?.disconnect();
         bodyObserver?.disconnect();
-        tween?.scrollTrigger?.kill();
-        tween?.kill();
-        ScrollTrigger.getAll().forEach((trigger) => {
-          if (trigger.vars?.trigger === section) {
-            trigger.kill();
-          }
-        });
         window.clearTimeout(scrollRefreshTimer);
+        if (projectsContent) projectsContent.style.willChange = "";
+        if (hobbiesContent) {
+          hobbiesContent.style.willChange = "";
+          hobbiesContent.style.visibility = "";
+        }
       };
+    };
+
+    const context = gsap.context(() => {
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        cleanupMotion = setupMotion();
+      }
     });
 
     return () => {
-      media.revert();
+      cleanupMotion?.();
+      context.revert();
       layoutObserver?.disconnect();
       bodyObserver?.disconnect();
-      ScrollTrigger.getAll().forEach((trigger) => {
-        if (trigger.vars?.trigger === sectionElement) {
-          trigger.kill();
-        }
-      });
       window.clearTimeout(scrollRefreshTimer);
     };
   }, []);
@@ -135,33 +195,35 @@ export default function OffThePitch() {
   return (
     <section ref={sectionRef} id="off-the-pitch" className="offpitch-section">
       <div className="offpitch-stage">
-        <div className="offpitch-center">
-          <span className="display offpitch-love">i love</span>
-          <div className="offpitch-reel-column">
-            <span className="display offpitch-reel-sizer" aria-hidden="true">
-              {HOBBIES.reduce(
-                (widest, hobby) => (hobby.name.length > widest.length ? hobby.name : widest),
-                HOBBIES[0].name,
-              )}
-            </span>
-            <ul ref={listRef} className="offpitch-list" aria-label="Hobbies">
-              {HOBBIES.map((hobby, index) => (
-                <li
-                  className="offpitch-item display"
-                  key={hobby.name}
-                  style={{
-                    color: `oklch(0.78 0.2 ${130 + (100 * index) / (HOBBIES.length - 1)})`,
-                  }}
-                >
-                  <span>{hobby.name}</span>
-                </li>
-              ))}
-            </ul>
+        <div className="offpitch-transition-content" data-transition="hobbies-in">
+          <div className="offpitch-center">
+            <span className="display offpitch-love">i love</span>
+            <div className="offpitch-reel-column">
+              <span className="display offpitch-reel-sizer" aria-hidden="true">
+                {HOBBIES.reduce(
+                  (widest, hobby) => (hobby.name.length > widest.length ? hobby.name : widest),
+                  HOBBIES[0].name,
+                )}
+              </span>
+              <ul ref={listRef} className="offpitch-list" aria-label="Hobbies">
+                {HOBBIES.map((hobby, index) => (
+                  <li
+                    className="offpitch-item display"
+                    key={hobby.name}
+                    style={{
+                      color: `oklch(0.78 0.2 ${130 + (100 * index) / (HOBBIES.length - 1)})`,
+                    }}
+                  >
+                    <span>{hobby.name}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
+          <span ref={counterRef} className="mono offpitch-counter" aria-live="polite" aria-atomic="true">
+            01/07
+          </span>
         </div>
-        <span ref={counterRef} className="mono offpitch-counter" aria-live="polite" aria-atomic="true">
-          01/07
-        </span>
       </div>
     </section>
   );

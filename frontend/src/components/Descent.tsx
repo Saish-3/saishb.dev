@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import PitchSVG, { goalPoint, playerPos } from "./PitchSVG";
+import PitchScene from "./PitchScene";
 import Mascot from "./Mascot";
 import SpeechPanel from "./SpeechPanel";
 import BallButton from "./BallButton";
@@ -13,25 +13,23 @@ import MeltMark from "./ui/melt-mark";
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 const easeInOutCubic = (t: number) =>
   t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
-const easeInOutQuad = (t: number) =>
-  t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-const quad = (a: XY, c: XY, b: XY, t: number): XY => ({
-  x: (1 - t) * (1 - t) * a.x + 2 * (1 - t) * t * c.x + t * t * b.x,
-  y: (1 - t) * (1 - t) * a.y + 2 * (1 - t) * t * c.y + t * t * b.y,
-});
-type XY = { x: number; y: number };
-const d = (v: string) => ({ "--d": v }) as React.CSSProperties;
 const pad2 = (n: number) => String(n).padStart(2, "0");
 
 interface Tween {
   active: boolean;
-  from: XY;
-  to: XY;
-  ctrl: XY;
+  from: number;
+  to: number;
   t0: number;
   dur: number;
   shoot: boolean;
+}
+
+interface Flight {
+  from: number;
+  to: number;
+  shoot: boolean;
+  startedAt: number;
+  duration: number;
 }
 
 export default function Descent() {
@@ -39,8 +37,10 @@ export default function Descent() {
   const [flying, setFlying] = useState(false);
   const [step, setStep] = useState(0);
   const [goal, setGoal] = useState(false);
-  const [vertical, setVertical] = useState(false);
   const [matchOver, setMatchOver] = useState(false);
+  const [flight, setFlight] = useState<Flight | null>(null);
+  const [resetKey, setResetKey] = useState(0);
+  const [sceneUnavailable, setSceneUnavailable] = useState(false);
   const [reduced] = useState(
     () =>
       typeof window !== "undefined" &&
@@ -48,11 +48,10 @@ export default function Descent() {
   );
 
   const sectionRef = useRef<HTMLElement | null>(null);
-  const tiltRef = useRef<HTMLDivElement | null>(null);
   const worldRef = useRef<HTMLDivElement | null>(null);
   const washRef = useRef<HTMLDivElement | null>(null);
   const washOverlayRef = useRef<HTMLDivElement | null>(null);
-  const svgWrapRef = useRef<HTMLDivElement | null>(null);
+  const pitchSceneWrapRef = useRef<HTMLDivElement | null>(null);
   const vigRef = useRef<HTMLDivElement | null>(null);
   const streakARef = useRef<HTMLDivElement | null>(null);
   const streakBRef = useRef<HTMLDivElement | null>(null);
@@ -60,77 +59,42 @@ export default function Descent() {
   const heroRef = useRef<HTMLDivElement | null>(null);
   const gameLayerRef = useRef<HTMLDivElement | null>(null);
   const flashRef = useRef<HTMLDivElement | null>(null);
-  const netRef = useRef<SVGGElement | null>(null);
-  const ballRef = useRef<SVGGElement | null>(null);
-  const ballPatternRef = useRef<SVGGElement | null>(null);
-  const shadowRef = useRef<SVGEllipseElement | null>(null);
-
-  const markLineRefs = useRef<(SVGElement | null)[]>([]);
-  const spotsRef = useRef<SVGGElement | null>(null);
-  const passLineRefs = useRef<(SVGLineElement | null)[]>([]);
-  const markerRefs = useRef<(SVGGElement | null)[]>([]);
-  const markerInnerRefs = useRef<(SVGGElement | null)[]>([]);
-  const trailRefs = useRef<(SVGCircleElement | null)[]>([]);
+  const ballScreenRef = useRef<HTMLDivElement | null>(null);
 
   const readyRef = useRef(false);
   const flyingRef = useRef(false);
   const stepRef = useRef(0);
-  const verticalRef = useRef(false);
   const reducedRef = useRef(false);
   const spRef = useRef(0);
   const tweenRef = useRef<Tween>({
     active: false,
-    from: { x: 0, y: 0 },
-    to: { x: 0, y: 0 },
-    ctrl: { x: 0, y: 0 },
+    from: 0,
+    to: 0,
     t0: 0,
     dur: 0,
     shoot: false,
   });
-  const trailHistRef = useRef<XY[]>([]);
-  const degRef = useRef(0);
   const dimsRef = useRef({ top: 0, height: 0, max: 1, lockY: 0 });
 
-  const placeBall = useCallback((i: number) => {
-    const p = playerPos(i, verticalRef.current);
-    ballRef.current?.setAttribute("transform", `translate(${p.x + 13} ${p.y + 9})`);
-    shadowRef.current?.setAttribute("transform", `translate(${p.x + 13} ${p.y + 18})`);
-  }, []);
-
   const startTween = useCallback(
-    (from: XY, to: XY, shoot: boolean, lineIndex: number) => {
-      const mx = (from.x + to.x) / 2;
-      const my = (from.y + to.y) / 2;
-      const dx = to.x - from.x;
-      const dy = to.y - from.y;
-      const dist = Math.hypot(dx, dy) || 1;
-      const side = lineIndex % 2 === 0 ? -1 : 1;
-      const off = dist * 0.14 * side;
-      const ctrl = { x: mx + (-dy / dist) * off, y: my + (dx / dist) * off };
+    (from: number, to: number, shoot: boolean) => {
       const dur = reducedRef.current
-        ? 1
-        : Math.max(700, Math.min(900, 700 + dist * 0.12));
+        ? 220
+        : shoot
+          ? 800
+          : 820;
+      const startedAt = performance.now();
       tweenRef.current = {
         active: true,
         from,
         to,
-        ctrl,
-        t0: performance.now(),
+        t0: startedAt,
         dur,
         shoot,
       };
+      setFlight({ from, to, shoot, startedAt, duration: dur });
       flyingRef.current = true;
       setFlying(true);
-      trailHistRef.current = [];
-      degRef.current = 0;
-      const line = passLineRefs.current[lineIndex];
-      if (line) {
-        line.style.stroke = "#C5F36B";
-        line.style.strokeWidth = "2.5";
-        line.style.strokeDasharray = "1";
-        line.style.strokeDashoffset = "1";
-        line.style.opacity = "0.9";
-      }
     },
     [],
   );
@@ -140,11 +104,6 @@ export default function Descent() {
     setMatchOver(true);
     gameState.finished = true;
     if (!reducedRef.current) {
-      const net = netRef.current;
-      if (net) {
-        net.classList.add("rip");
-        window.setTimeout(() => net.classList.remove("rip"), 1100);
-      }
       const fl = flashRef.current;
       if (fl) {
         fl.classList.remove("on");
@@ -165,21 +124,11 @@ export default function Descent() {
     if (!readyRef.current || flyingRef.current || stepRef.current >= 11) return;
     if (!typewriterRef.current.done) typewriterRef.current.complete();
     if (stepRef.current === 10) {
-      startTween(
-        playerPos(10, verticalRef.current),
-        goalPoint(verticalRef.current),
-        true,
-        10,
-      );
+      startTween(10, 10, true);
       return;
     }
     const i = stepRef.current;
-    startTween(
-      playerPos(i, verticalRef.current),
-      playerPos(i + 1, verticalRef.current),
-      false,
-      i,
-    );
+    startTween(i, i + 1, false);
   }, [startTween]);
 
   const playAgain = useCallback(() => {
@@ -187,10 +136,10 @@ export default function Descent() {
     const doReset = () => {
       tweenRef.current.active = false;
       flyingRef.current = false;
+      setFlight(null);
       stepRef.current = 0;
       readyRef.current = true;
-      degRef.current = 0;
-      trailHistRef.current = [];
+      setResetKey((current) => current + 1);
       spRef.current = 0;
       gameState.finished = false;
       setStep(0);
@@ -198,16 +147,6 @@ export default function Descent() {
       setFlying(false);
       setReady(true);
       setMatchOver(false);
-      for (const l of passLineRefs.current) {
-        if (l) {
-          l.style.opacity = "0";
-          l.style.stroke = "#C5F36B";
-          l.style.strokeWidth = "2.5";
-          l.style.strokeDasharray = "1";
-          l.style.strokeDashoffset = "1";
-        }
-      }
-      netRef.current?.classList.remove("rip");
       flashRef.current?.classList.remove("on");
       const l = getLenis();
       if (l) l.scrollTo(0, { immediate: true, force: true });
@@ -245,11 +184,6 @@ export default function Descent() {
       dr.height = section.offsetHeight;
       dr.max = Math.max(1, dr.height - window.innerHeight);
       dr.lockY = dr.top + dr.max;
-      const v = window.innerWidth < 768;
-      if (v !== verticalRef.current) {
-        verticalRef.current = v;
-        setVertical(v);
-      }
     };
     measure();
 
@@ -259,16 +193,6 @@ export default function Descent() {
       resizeRaf = requestAnimationFrame(measure);
     };
     window.addEventListener("resize", onResize);
-
-    const finalizeLine = (li: number) => {
-      const line = passLineRefs.current[li];
-      if (!line) return;
-      line.style.stroke = "#F2F2EA";
-      line.style.strokeWidth = "1.5";
-      line.style.strokeDasharray = "5 9";
-      line.style.strokeDashoffset = "0";
-      line.style.opacity = "0.3";
-    };
 
     spRef.current = clamp01((window.scrollY - dimsRef.current.top) / dimsRef.current.max);
     let lastP = spRef.current;
@@ -300,14 +224,8 @@ export default function Descent() {
         const e = easeInOutCubic;
         const camT = e(clamp01(sp / 0.85));
         const s = reducedRef.current ? 1 : 1 + 2.4 * camT;
-        const rx = reducedRef.current ? 0 : 18 * (1 - e(clamp01(sp / 0.8)));
-        /* handheld drift: rises then settles back to exactly 0 by p = 0.8 */
-        const driftT = clamp01(sp / 0.8);
-        const rz = reducedRef.current ? 0 : 2 * Math.sin(driftT * Math.PI);
         const ty = reducedRef.current ? 0 : (1 - camT) * 0.05 * window.innerHeight;
 
-        if (tiltRef.current)
-          tiltRef.current.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateZ(${rz.toFixed(2)}deg)`;
         if (worldRef.current) {
           worldRef.current.style.transform = `translateY(${ty.toFixed(1)}px) scale(${s.toFixed(4)})`;
           const blur = reducedRef.current ? 0 : Math.min(2, Math.abs(p - lastP) * 140);
@@ -323,28 +241,12 @@ export default function Descent() {
         if (photoRef.current)
           photoRef.current.style.opacity = String(1 - e(clamp01((sp - 0.5) / 0.3)));
 
-        /* flat pitch layer: opacity crossfade + gentle 1.15 -> 1.0 settle, no camera transforms */
-        const svE = e(clamp01((sp - 0.45) / 0.3));
-        if (svgWrapRef.current) {
-          svgWrapRef.current.style.opacity = String(svE);
-          svgWrapRef.current.style.transform = `scale(${(1.15 - 0.15 * svE).toFixed(4)})`;
-        }
+        const sceneE = e(clamp01((sp - 0.45) / 0.3));
+        if (pitchSceneWrapRef.current) pitchSceneWrapRef.current.style.opacity = String(sceneE);
         if (washRef.current)
           washRef.current.style.opacity = String(
             Math.max(0, 1 - Math.abs(sp - 0.585) / 0.075) * 0.95,
           );
-
-        const lnT = clamp01((sp - 0.6) / 0.2);
-        for (const el of markLineRefs.current) if (el) el.style.strokeDashoffset = String(1 - lnT);
-        if (spotsRef.current) spotsRef.current.style.opacity = String(lnT);
-
-        for (let i = 0; i < 11; i++) {
-          const inner = markerInnerRefs.current[i];
-          if (!inner) continue;
-          const t = clamp01((sp - (0.78 + i * 0.0145)) / 0.05);
-          inner.style.opacity = String(t);
-          inner.style.transform = `scale(${(0.4 + 0.6 * easeOutCubic(t)).toFixed(3)})`;
-        }
 
         if (streakARef.current)
           streakARef.current.style.opacity = String(0.55 * (1 - clamp01(sp / 0.6)));
@@ -353,12 +255,6 @@ export default function Descent() {
         if (vigRef.current) vigRef.current.style.opacity = String(0.25 + 0.45 * e(sp));
         if (gameLayerRef.current)
           gameLayerRef.current.style.opacity = String(clamp01((sp - 0.94) / 0.05));
-
-        const ballO = clamp01((sp - 0.93) / 0.06);
-        if (!tweenRef.current.active) {
-          if (ballRef.current) ballRef.current.style.opacity = String(ballO);
-          if (shadowRef.current) shadowRef.current.style.opacity = String(ballO);
-        }
 
         if (sp > 0.965 && !readyRef.current) {
           readyRef.current = true;
@@ -371,52 +267,11 @@ export default function Descent() {
       const tw = tweenRef.current;
       if (tw.active) {
         const t = tw.dur <= 1 ? 1 : clamp01((now - tw.t0) / tw.dur);
-        const tt = tw.shoot ? easeOutCubic(t) : easeInOutQuad(t);
-        const pos = quad(tw.from, tw.ctrl, tw.to, tt);
-        const next = quad(tw.from, tw.ctrl, tw.to, Math.min(1, tt + 0.02));
-        degRef.current += Math.hypot(next.x - pos.x, next.y - pos.y) * 1.6;
-
-        ballRef.current?.setAttribute(
-          "transform",
-          `translate(${pos.x.toFixed(1)} ${pos.y.toFixed(1)})`,
-        );
-        ballPatternRef.current?.setAttribute(
-          "transform",
-          `rotate(${(degRef.current % 360).toFixed(1)})`,
-        );
-        shadowRef.current?.setAttribute(
-          "transform",
-          `translate(${pos.x.toFixed(1)} ${(pos.y + 9).toFixed(1)})`,
-        );
-        if (ballRef.current) ballRef.current.style.opacity = "1";
-        if (shadowRef.current) shadowRef.current.style.opacity = "1";
-
-        const hist = trailHistRef.current;
-        hist.unshift({ x: pos.x, y: pos.y });
-        if (hist.length > 40) hist.length = 40;
-        for (let k = 0; k < 6; k++) {
-          const el = trailRefs.current[k];
-          if (!el) continue;
-          const h = hist[k * 3];
-          if (h) {
-            el.setAttribute("cx", String(h.x));
-            el.setAttribute("cy", String(h.y));
-            el.style.opacity = String(0.3 * (1 - k / 6));
-          } else {
-            el.style.opacity = "0";
-          }
-        }
-
-        const li = tw.shoot ? 10 : stepRef.current;
-        const line = passLineRefs.current[li];
-        if (line) line.style.strokeDashoffset = String(1 - tt);
-
         if (t >= 1) {
           tw.active = false;
           flyingRef.current = false;
+          setFlight(null);
           setFlying(false);
-          finalizeLine(li);
-          for (const el of trailRefs.current) if (el) el.style.opacity = "0";
           if (tw.shoot) {
             goalSequence();
           } else {
@@ -477,11 +332,6 @@ export default function Descent() {
     };
   }, [pass, goalSequence]);
 
-  /* keep the ball glued to its player across re-renders / orientation flips */
-  useEffect(() => {
-    if (!tweenRef.current.active) placeBall(Math.min(step, 10));
-  }, [step, vertical, placeBall]);
-
   const story = PLAYERS[Math.min(step, 10)];
   const storyText = ready ? story.story : "";
   const tw = useTypewriter(storyText, 28, 150);
@@ -504,41 +354,34 @@ export default function Descent() {
       aria-label="Stadium descent and interactive passing game"
     >
       <div className="stage">
-        <div className="tilt" ref={tiltRef}>
-          <div className="world" ref={worldRef}>
-            <img
-              className="world-photo"
-              ref={photoRef}
-              src="/stadium.jpg"
-              alt="Aerial night view of a floodlit football stadium"
-              fetchPriority="high"
-            />
-            <div className="world-tint" />
-            <div className="streak streak-a" ref={streakARef} />
-            <div className="streak streak-b" ref={streakBRef} />
-            <div className="wash" ref={washRef} />
-          </div>
+        <div className="world" ref={worldRef}>
+          <img
+            className="world-photo"
+            ref={photoRef}
+            src="/stadium.jpg"
+            alt="Aerial night view of a floodlit football stadium"
+            fetchPriority="high"
+          />
+          <div className="world-tint" />
+          <div className="streak streak-a" ref={streakARef} />
+          <div className="streak streak-b" ref={streakBRef} />
+          <div className="wash" ref={washRef} />
         </div>
 
-        {/* flat game layer: pitch, players, ball and lines share one SVG coordinate system */}
-        <div className="svg-wrap" ref={svgWrapRef}>
-          <PitchSVG
-            vertical={vertical}
+        <div className="pitch-scene-wrap" ref={pitchSceneWrapRef}>
+          <PitchScene
             activeIndex={Math.min(step, 10)}
-            started={ready}
+            completedPasses={step}
+            flight={flight}
             goal={goal}
-            markLineRefs={markLineRefs}
-            spotsRef={spotsRef}
-            passLineRefs={passLineRefs}
-            markerRefs={markerRefs}
-            markerInnerRefs={markerInnerRefs}
-            ballRef={ballRef}
-            ballPatternRef={ballPatternRef}
-            shadowRef={shadowRef}
-            trailRefs={trailRefs}
-            netRef={netRef}
+            descentRef={spRef}
+            resetKey={resetKey}
+            ballScreenRef={ballScreenRef}
+            onUnavailable={() => setSceneUnavailable(true)}
           />
         </div>
+        <span className="ball-screen-marker" ref={ballScreenRef} aria-hidden="true" />
+        {sceneUnavailable && <div className="pitch-scene-static-fallback" aria-hidden="true" />}
 
         <div className="vignette" ref={vigRef} />
 
@@ -596,7 +439,7 @@ export default function Descent() {
               {prevLabel}
             </span>
             <Mascot
-              ballEl={ballRef}
+              ballEl={ballScreenRef}
               flying={flying}
               goal={goal}
               shootReady={step === 10 && !goal}
