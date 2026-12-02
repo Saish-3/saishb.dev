@@ -159,7 +159,7 @@ export default function Mascot({ ballEl, flying, goal, shootReady }: MascotProps
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [ballEl]);
+  }, [ballEl, reduced]);
 
   const confetti = Array.from({ length: 16 }, (_, i) => {
     const ang = (i / 16) * Math.PI * 2 + (i % 3) * 0.2;
