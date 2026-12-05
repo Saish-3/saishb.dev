@@ -301,7 +301,7 @@ html.lenis body {
   position: relative;
   background: rgba(16, 19, 18, 0.85);
   border: 1px solid var(--lime);
-  padding: clamp(8px, 1.1vh, 12px) clamp(12px, 1.4vw, 20px);
+  padding: clamp(10px, 1.2vh, 14px) clamp(12px, 1.4vw, 20px);
   animation: speechin 0.3s ease both;
 }
 .speech-block::before {
@@ -356,33 +356,6 @@ html.lenis body {
     opacity: 1;
     transform: none;
   }
-}
-.speech-tags {
-  display: flex;
-  gap: 8px;
-  margin-top: 6px;
-  min-height: 22px;
-}
-.speech-tags .pill {
-  display: inline-flex;
-  align-items: center;
-  background: #ffffff;
-  color: #000000;
-  border: 1px solid rgba(0, 0, 0, 0.1);
-  border-radius: 999px;
-  font-size: 10px;
-  padding: 3px 9px;
-  opacity: 0;
-  transform: translateY(8px);
-  transition: opacity 0.4s ease, transform 0.4s ease, background-color 0.2s, color 0.2s;
-}
-.speech-tags.show .pill {
-  opacity: 1;
-  transform: none;
-}
-.pill:hover {
-  background: #000000;
-  color: #ffffff;
 }
 
 /* ============ FOOTBALL BUTTON ============ */
@@ -801,18 +774,7 @@ html.lenis body {
   font-size: 12.5px;
   line-height: 1.55;
   color: rgba(242, 242, 234, 0.88);
-  margin: 0 0 10px;
-}
-.sc-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.sc-tags span {
-  font-size: 8px;
-  border: 1px solid rgba(197, 243, 107, 0.35);
-  color: var(--lime);
-  padding: 2px 7px;
+  margin: 0;
 }
 
 /* full-time overlay (post-match state over the finished pitch) */
@@ -997,27 +959,19 @@ html.lenis body {
     width: auto;
     flex: 1 1 0;
   }
-  .speech-text {
-    font-size: clamp(11px, 3.2vw, 14px);
-    line-height: 1.2;
-    min-height: 2.4em;
-  }
   .prev-chapter {
     display: none;
   }
   .speech-block {
-    padding: 7px 9px;
+    padding: 8px 10px;
   }
   .speech-block::before {
     display: none;
   }
   .speech-text {
     font-size: clamp(11px, 3.2vw, 14px);
+    line-height: 1.2;
     min-height: 2.4em;
-  }
-  .speech-tags {
-    min-height: 18px;
-    margin-top: 4px;
   }
   .ball-btn {
     right: 12px;
@@ -1056,6 +1010,7 @@ html.lenis body {
   .speech-text {
     font-size: clamp(11px, 1.2vw, 16px);
     line-height: 1.18;
+    min-height: 2.36em;
   }
   .ball-ui {
     width: 60px;

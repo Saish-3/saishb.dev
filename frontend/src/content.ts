@@ -25,7 +25,6 @@ export interface Player {
   x: number;
   y: number;
   story: string;
-  tags: string[];
 }
 
 /* 11 players, 4-3-3, listed in PASSING ORDER.
@@ -39,7 +38,6 @@ export const PLAYERS: Player[] = [
     y: 50,
     story:
       "Curiosity got me started, and building things taught me how technology really works. ",
-    tags: ["CURIOSITY", "ORIGINS"],
   },
   {
     shirt: "02",
@@ -49,7 +47,6 @@ export const PLAYERS: Player[] = [
     y: 14,
     story:
       "Football taught me that consistency beats talent, and I learn and build the same way.",
-    tags: ["CONSISTENCY", "FOOTBALL"],
   },
   {
     shirt: "04",
@@ -59,7 +56,6 @@ export const PLAYERS: Player[] = [
     y: 38,
     story:
       "I work in Python, Java, JavaScript, SQL and FastAPI, always chasing sound engineering.",
-    tags: ["PYTHON", "FASTAPI"],
   },
   {
     shirt: "05",
@@ -69,7 +65,6 @@ export const PLAYERS: Player[] = [
     y: 62,
     story:
       "I break problems down, practise DSA and debug patiently until things click.",
-    tags: ["DSA", "DEBUGGING"],
   },
   {
     shirt: "03",
@@ -79,7 +74,6 @@ export const PLAYERS: Player[] = [
     y: 86,
     story:
       "I experiment with AI and new tools to see what's genuinely possible.",
-    tags: ["AI", "EXPERIMENTS"],
   },
   {
     shirt: "06",
@@ -89,7 +83,6 @@ export const PLAYERS: Player[] = [
     y: 50,
     story:
       "I learn best by building real projects, from idea to working product.",
-    tags: ["PROJECTS", "SHIPPING"],
   },
   {
     shirt: "08",
@@ -99,7 +92,6 @@ export const PLAYERS: Player[] = [
     y: 28,
     story:
       "Open source and teamwork taught me to learn fast from other developers.",
-    tags: ["OPEN SOURCE", "TEAMWORK"],
   },
   {
     shirt: "10",
@@ -109,7 +101,6 @@ export const PLAYERS: Player[] = [
     y: 72,
     story:
       "Hackathons and automation keep me testing ideas quickly and learning from what breaks.",
-    tags: ["HACKATHONS", "AUTOMATION"],
   },
   {
     shirt: "11",
@@ -119,7 +110,6 @@ export const PLAYERS: Player[] = [
     y: 16,
     story:
       "I like turning rough product ideas into things people might actually use.",
-    tags: ["PRODUCT THINKING", "IDEAS"],
   },
   {
     shirt: "07",
@@ -129,7 +119,6 @@ export const PLAYERS: Player[] = [
     y: 84,
     story:
       "I want to join ambitious startups and build products that solve meaningful problems.",
-    tags: ["AMBITION", "STARTUPS"],
   },
   {
     shirt: "09",
@@ -139,7 +128,6 @@ export const PLAYERS: Player[] = [
     y: 50,
     story:
       "Ideas matter less than shipping, so I focus on delivering things that work.",
-    tags: ["EXECUTION", "DELIVERY"],
   },
 ];
 

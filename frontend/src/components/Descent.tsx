@@ -449,7 +449,6 @@ export default function Descent() {
               prevLabel={prevLabel}
               displayed={displayed}
               done={typeDone}
-              tags={story.tags}
               showCursor={!reduced}
             />
           </div>

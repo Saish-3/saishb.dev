@@ -31,11 +31,6 @@ export default function StoryCard({
           </div>
           <h3 className="sc-title display">{player.title}</h3>
           <p className="sc-body">{player.story}</p>
-          <div className="sc-tags mono">
-            {player.tags.map((t) => (
-              <span key={t}>{t}</span>
-            ))}
-          </div>
         </motion.aside>
       )}
     </AnimatePresence>
