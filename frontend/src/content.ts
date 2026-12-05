@@ -305,7 +305,7 @@ export const PROJECTS: Project[] = [
       {
         label: "MY CONTRIBUTION",
         value:
-          "[EDIT: describe exactly what you did on this project, e.g. which parts you built, fixed or extended. The repository is owned by IndraJeet-09, so do not state or imply that I created it unless I confirm.]",
+          "made it YC job application bot smarter by adding job-specific personalization and improving its application-tracking logic",
       },
       {
         label: "SAFETY DESIGN",
