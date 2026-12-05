@@ -154,8 +154,6 @@ export interface Project {
   contribution: string;
   github: string;
   demo: string;
-  image?: string;
-  placeholderText?: string;
   reportDetails?: { label: string; value: string }[];
   certificateUrl?: string;
 }
@@ -181,7 +179,6 @@ export const PROJECTS: Project[] = [
       "I built it myself: modelling credit-weighted SGPA targets, computing the marks required in each pending component, and turning that into a required-marks focus plan with sprints and focus topics.",
     github: "https://github.com/Saish-3/SGPA",
     demo: "https://sgpa-sigma.vercel.app/",
-    image: "/project-sgpa-webp.webp",
   },
   {
     matchNo: "MATCH 02",
@@ -195,7 +192,6 @@ export const PROJECTS: Project[] = [
     contribution: "Worked on the bank verfication system where every payments got verified with real time fraud detection",
     github: "https://github.com/BankimKamila185/payit-",
     demo: "https://payit-mu.vercel.app/",
-    image: "/project-payit.png",
   },
   {
     matchNo: "MATCH 03",
@@ -252,8 +248,6 @@ export const PROJECTS: Project[] = [
       "Built the project end to end: data preparation, model training and evaluation, and a deployed web app. [EDIT: confirm and add anything specific]",
     github: "https://github.com/Saish-3/Customer-churn",
     demo: "https://customerchurn-predictorapp.streamlit.app/",
-    image: "",
-    placeholderText: "[EDIT: add an app screenshot]",
     reportDetails: [
       {
         label: "PROBLEM STATEMENT",
@@ -289,8 +283,6 @@ export const PROJECTS: Project[] = [
     contribution: "made it smarter by adding job-specific personalization and improving its application-tracking logic",
     github: "https://github.com/IndraJeet-09/yc-auto-apply",
     demo: "",
-    image: "",
-    placeholderText: "[EDIT: add a screenshot or terminal capture]",
     reportDetails: [
       {
         label: "PROBLEM STATEMENT",

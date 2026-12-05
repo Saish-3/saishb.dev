@@ -5,7 +5,6 @@ import { PROJECTS, PROJECTS_SECTION, Project } from "../content";
 
 function ProjectCard({ p, i }: { p: Project; i: number }) {
   const [open, setOpen] = useState(false);
-  const [imgError, setImgError] = useState(false);
   const [certificateAvailable, setCertificateAvailable] = useState(false);
   const [certificateOpen, setCertificateOpen] = useState(false);
   const cardRef = useRef<HTMLElement | null>(null);
@@ -39,10 +38,6 @@ function ProjectCard({ p, i }: { p: Project; i: number }) {
       card.removeEventListener("animationend", handleLayoutEvent);
     };
   }, [open]);
-
-  useEffect(() => {
-    setImgError(false);
-  }, [p.image]);
 
   useEffect(() => {
     if (!p.certificateUrl) return;
@@ -147,8 +142,6 @@ function ProjectCard({ p, i }: { p: Project; i: number }) {
     </>
   );
 
-  const showImage = Boolean(p.image?.trim()) && !imgError;
-
   return (
     <>
       <article ref={cardRef} className="project-card" data-testid={`project-card-${i + 1}`}>
@@ -180,20 +173,6 @@ function ProjectCard({ p, i }: { p: Project; i: number }) {
             <div className="expander-inner">
               <div className="report-grid">
                 {reportRows}
-                <div className="shot-slot">
-                  {showImage ? (
-                    <img
-                      src={p.image}
-                      alt={`${p.name} screenshot`}
-                      loading="lazy"
-                      onError={() => setImgError(true)}
-                    />
-                  ) : (
-                    <span className="mono">
-                      {p.placeholderText ?? "[EDIT: add a screenshot]"}
-                    </span>
-                  )}
-                </div>
                 {(p.github || p.demo || (p.certificateUrl && certificateAvailable)) && (
                   <div className="project-links">
                     {p.github && (
