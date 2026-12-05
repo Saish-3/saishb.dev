@@ -5,6 +5,7 @@ import { PROJECTS, PROJECTS_SECTION, Project } from "../content";
 
 function ProjectCard({ p, i }: { p: Project; i: number }) {
   const [open, setOpen] = useState(false);
+  const [imgError, setImgError] = useState(false);
   const [certificateAvailable, setCertificateAvailable] = useState(false);
   const [certificateOpen, setCertificateOpen] = useState(false);
   const cardRef = useRef<HTMLElement | null>(null);
@@ -38,6 +39,10 @@ function ProjectCard({ p, i }: { p: Project; i: number }) {
       card.removeEventListener("animationend", handleLayoutEvent);
     };
   }, [open]);
+
+  useEffect(() => {
+    setImgError(false);
+  }, [p.image]);
 
   useEffect(() => {
     if (!p.certificateUrl) return;
@@ -139,20 +144,10 @@ function ProjectCard({ p, i }: { p: Project; i: number }) {
         <span className="report-label mono">MY CONTRIBUTION</span>
         <p className="report-value">{p.contribution}</p>
       </div>
-      <div className="report-row">
-        <span className="report-label mono">IMPLEMENTATION</span>
-        <p className="report-value">{p.implementation}</p>
-      </div>
-      <div className="report-row">
-        <span className="report-label mono">CHALLENGES</span>
-        <p className="report-value">{p.challenges}</p>
-      </div>
-      <div className="report-row">
-        <span className="report-label mono">RESULTS</span>
-        <p className="report-value">{p.results}</p>
-      </div>
     </>
   );
+
+  const showImage = Boolean(p.image?.trim()) && !imgError;
 
   return (
     <>
@@ -186,11 +181,16 @@ function ProjectCard({ p, i }: { p: Project; i: number }) {
               <div className="report-grid">
                 {reportRows}
                 <div className="shot-slot">
-                  {p.image ? (
-                    <img src={p.image} alt={`${p.name} screenshot`} loading="lazy" />
+                  {showImage ? (
+                    <img
+                      src={p.image}
+                      alt={`${p.name} screenshot`}
+                      loading="lazy"
+                      onError={() => setImgError(true)}
+                    />
                   ) : (
                     <span className="mono">
-                      {p.placeholderText ?? "SCREENSHOT SLOT — PITCH-LINE PATTERN"}
+                      {p.placeholderText ?? "[EDIT: add a screenshot]"}
                     </span>
                   )}
                 </div>

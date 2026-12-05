@@ -152,9 +152,6 @@ export interface Project {
   problem: string;
   stack: string[];
   contribution: string;
-  implementation: string;
-  challenges: string;
-  results: string;
   github: string;
   demo: string;
   image?: string;
@@ -182,10 +179,6 @@ export const PROJECTS: Project[] = [
     stack: ["Web application", "[EDIT: add exact stack]"],
     contribution:
       "I built it myself: modelling credit-weighted SGPA targets, computing the marks required in each pending component, and turning that into a required-marks focus plan with sprints and focus topics.",
-    implementation:
-      "Enter subjects, credits, internal marks and a target SGPA — the app computes what you need from the still-pending exams, flags when a target can't be reached in a subject alone, and suggests a uniform target with a best-reachable SGPA.",
-    challenges: "[EDIT: add the hardest part and how you got through it]",
-    results: "[EDIT: add real, verifiable results only]",
     github: "https://github.com/Saish-3/SGPA",
     demo: "https://sgpa-sigma.vercel.app/",
     image: "/project-sgpa-webp.webp",
@@ -200,9 +193,6 @@ export const PROJECTS: Project[] = [
       "UPI payments move fast, and so do fraud attempts. Payit pairs a working payments experience with a machine-learning-powered fraud detection layer, so risky transactions get caught instead of trusted.",
     stack: ["Machine learning", "[EDIT: add exact stack]"],
     contribution: "[EDIT: add what you personally built and owned]",
-    implementation: "[EDIT: add how it works, end to end]",
-    challenges: "[EDIT: add the hardest part and how you got through it]",
-    results: "[EDIT: add real, verifiable results only]",
     github: "https://github.com/BankimKamila185/payit-",
     demo: "https://payit-mu.vercel.app/",
     image: "/project-payit.png",
@@ -216,9 +206,6 @@ export const PROJECTS: Project[] = [
     problem: "",
     stack: [],
     contribution: "",
-    implementation: "",
-    challenges: "",
-    results: "",
     github: "",
     demo: "",
     certificateUrl: "/certificates/chinmaya-vibhooti.pdf",
@@ -237,17 +224,8 @@ export const PROJECTS: Project[] = [
         label: "WHAT I DID (2)",
         value: "Created an app for inputting visitor counts at Chinmaya Jeevan Darshan.",
       },
-      {
-        label: "FEEDBACK RECEIVED",
-        value:
-          "The centre's letter says I understood my responsibilities in practice, carried out assigned duties sincerely and diligently, and remained open to learning.",
-      },
       { label: "SIGNED BY", value: "Trishna Gulrajani, Chief Operating Officer" },
       { label: "TECHNOLOGIES", value: "[EDIT: add the stack you used]" },
-      {
-        label: "CHALLENGES",
-        value: "[EDIT: add one real challenge and what you learned]",
-      },
     ],
   },
   {
@@ -272,12 +250,6 @@ export const PROJECTS: Project[] = [
     ],
     contribution:
       "Built the project end to end: data preparation, model training and evaluation, and a deployed web app. [EDIT: confirm and add anything specific]",
-    implementation:
-      "Loaded a Kaggle e-commerce dataset (5,630 customers, 20 features), filled missing values with the median, encoded categorical features, split 80/20 (stratified), balanced the training data with SMOTE, trained an XGBoost classifier, saved the model, and served it through a Streamlit app.",
-    challenges:
-      "Only 17% of customers had churned, so a model that always predicted 'stays' would look 83% accurate. I used SMOTE to balance the training data and judged the model by ROC-AUC, precision and recall rather than accuracy alone.",
-    results:
-      "Actual results (as reported in the project README): 99% accuracy, ROC-AUC 0.9988, and 96% precision, recall and F1 for the churn class. In plain words: of every 100 customers about to leave, the model correctly flags 96.",
     github: "https://github.com/Saish-3/Customer-churn",
     demo: "https://customerchurn-predictorapp.streamlit.app/",
     image: "",
@@ -299,24 +271,9 @@ export const PROJECTS: Project[] = [
           "Built the project end to end: data preparation, model training and evaluation, and a deployed web app. [EDIT: confirm and add anything specific]",
       },
       {
-        label: "IMPLEMENTATION",
-        value:
-          "Loaded a Kaggle e-commerce dataset (5,630 customers, 20 features), filled missing values with the median, encoded categorical features, split 80/20 (stratified), balanced the training data with SMOTE, trained an XGBoost classifier, saved the model, and served it through a Streamlit app.",
-      },
-      {
         label: "THE APP",
         value:
           "Fill in a customer's details and get an instant churn prediction, a churn probability, a High / Medium / Low risk level, and a suggested retention action for each level.",
-      },
-      {
-        label: "CHALLENGES",
-        value:
-          "Only 17% of customers had churned, so a model that always predicted 'stays' would look 83% accurate. I used SMOTE to balance the training data and judged the model by ROC-AUC, precision and recall rather than accuracy alone.",
-      },
-      {
-        label: "RESULTS",
-        value:
-          "Actual results (as reported in the project README): 99% accuracy, ROC-AUC 0.9988, and 96% precision, recall and F1 for the churn class. In plain words: of every 100 customers about to leave, the model correctly flags 96.",
       },
     ],
   },
@@ -330,10 +287,6 @@ export const PROJECTS: Project[] = [
       "Applying to many startup jobs means typing the same details and answers again and again. This tool automates that routine.",
     stack: ["Node.js", "Playwright", "Google Chrome", "Algolia search API", "systemd timer / Windows Task Scheduler", "Gemini AI"],
     contribution: "[EDIT: describe exactly what you did on this project, e.g. which parts you built, fixed or extended. The repository is owned by IndraJeet-09, so do not state or imply that I created it unless I confirm.]",
-    implementation:
-      "A Playwright runner opens Chrome with a saved login session, finds matching jobs using title keywords and skills, opens each application, fills a cover letter and answers extra questions from a question bank, then submits. All personal data comes from a git-ignored .env file, nothing personal is hard-coded, and it can be scheduled to run daily.",
-    challenges: "[EDIT: add one real challenge and what I learned, e.g. handling changing page structure or login sessions]",
-    results: "[EDIT: add real, verifiable results only. Do not add application counts or response rates.]",
     github: "https://github.com/IndraJeet-09/yc-auto-apply",
     demo: "",
     image: "",
@@ -355,23 +308,9 @@ export const PROJECTS: Project[] = [
           "[EDIT: describe exactly what you did on this project, e.g. which parts you built, fixed or extended. The repository is owned by IndraJeet-09, so do not state or imply that I created it unless I confirm.]",
       },
       {
-        label: "IMPLEMENTATION",
-        value:
-          "A Playwright runner opens Chrome with a saved login session, finds matching jobs using title keywords and skills, opens each application, fills a cover letter and answers extra questions from a question bank, then submits. All personal data comes from a git-ignored .env file, nothing personal is hard-coded, and it can be scheduled to run daily.",
-      },
-      {
         label: "SAFETY DESIGN",
         value:
           "Dry-run mode, daily application cap, human-like delay of 60 to 150 seconds between applications.",
-      },
-      {
-        label: "CHALLENGES",
-        value: "[EDIT: add one real challenge and what I learned, e.g. handling changing page structure or login sessions]",
-      },
-      {
-        label: "RESULTS",
-        value:
-          "[EDIT: add real, verifiable results only. Do not add application counts or response rates.]",
       },
     ],
   },
