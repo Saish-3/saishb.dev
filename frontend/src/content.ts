@@ -176,7 +176,7 @@ export const PROJECTS: Project[] = [
     tagline: "Smart academic score and study planning platform.",
     problem:
       "During university finals I wanted to know exactly how much I needed to score in my upcoming examinations — based on my internal assessment marks — to achieve my desired CGPA. Repeating those calculations by hand for every possibility was slow and error-prone.",
-    stack: ["Web application", "[EDIT: add exact stack]"],
+    stack: ["React", "Vite"],
     contribution:
       "I built it myself: modelling credit-weighted SGPA targets, computing the marks required in each pending component, and turning that into a required-marks focus plan with sprints and focus topics.",
     github: "https://github.com/Saish-3/SGPA",
@@ -191,8 +191,8 @@ export const PROJECTS: Project[] = [
     tagline: "Real-time UPI fraud detection and payment platform.",
     problem:
       "UPI payments move fast, and so do fraud attempts. Payit pairs a working payments experience with a machine-learning-powered fraud detection layer, so risky transactions get caught instead of trusted.",
-    stack: ["Machine learning", "[EDIT: add exact stack]"],
-    contribution: "[EDIT: add what you personally built and owned]",
+    stack: ["Pydantic", "Uvicorn", "XGboost"],
+    contribution: "Worked on the bank verfication system where every payments got verified with real time fraud detection",
     github: "https://github.com/BankimKamila185/payit-",
     demo: "https://payit-mu.vercel.app/",
     image: "/project-payit.png",
@@ -225,7 +225,7 @@ export const PROJECTS: Project[] = [
         value: "Created an app for inputting visitor counts at Chinmaya Jeevan Darshan.",
       },
       { label: "SIGNED BY", value: "Trishna Gulrajani, Chief Operating Officer" },
-      { label: "TECHNOLOGIES", value: "[EDIT: add the stack you used]" },
+      { label: "TECHNOLOGIES", value: "HTML,CSS,JS" },
     ],
   },
   {
@@ -268,7 +268,7 @@ export const PROJECTS: Project[] = [
       {
         label: "MY CONTRIBUTION",
         value:
-          "Built the project end to end: data preparation, model training and evaluation, and a deployed web app. [EDIT: confirm and add anything specific]",
+          "Built the project end to end: data preparation, model training and evaluation, and a deployed web app. ",
       },
       {
         label: "THE APP",
@@ -286,7 +286,7 @@ export const PROJECTS: Project[] = [
     problem:
       "Applying to many startup jobs means typing the same details and answers again and again. This tool automates that routine.",
     stack: ["Node.js", "Playwright", "Google Chrome", "Algolia search API", "systemd timer / Windows Task Scheduler", "Gemini AI"],
-    contribution: "[EDIT: describe exactly what you did on this project, e.g. which parts you built, fixed or extended. The repository is owned by IndraJeet-09, so do not state or imply that I created it unless I confirm.]",
+    contribution: "made it smarter by adding job-specific personalization and improving its application-tracking logic",
     github: "https://github.com/IndraJeet-09/yc-auto-apply",
     demo: "",
     image: "",
